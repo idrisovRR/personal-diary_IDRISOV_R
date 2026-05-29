@@ -1,0 +1,36 @@
+cat > templates/index.html << 'EOF'
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Мои записи</h2>
+
+{% if filter_week %}
+    <div class="filter-info">📅 Показаны записи за последнюю неделю</div>
+{% endif %}
+
+{% if entries %}
+    <div class="entries-list">
+        {% for entry in entries %}
+            <div class="entry-card">
+                <h3>{{ entry.title }}</h3>
+                <div class="entry-date">{{ entry.date }}</div>
+                <div class="entry-preview">
+                    {{ entry.content[:150] }}{% if entry.content|length > 150 %}...{% endif %}
+                </div>
+                <div class="entry-actions">
+                    <a href="{{ url_for('view_entry', entry_id=entry.id) }}">📖 Читать</a>
+                    <form action="{{ url_for('delete_entry', entry_id=entry.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" onclick="return confirm('Вы уверены?')">🗑 Удалить</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Пока нет записей. Создайте первую!</p>
+        <a href="{{ url_for('add_entry') }}">➕ Создать запись</a>
+    </div>
+{% endif %}
+{% endblock %}
+EOF
